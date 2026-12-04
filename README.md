@@ -42,7 +42,7 @@ The R10 consumer is `box/fedora`'s `check-tunnel-pod` bed, which authors a
   `NewMeta()`), `tunnel_exec.go` (the execution leg), `schema/tunnel.cue`,
   `params/cue_types_gen.go`, `cmd/serve/main.go`.
 - `charly.yml` — the root project manifest (`discover: candy`).
-- `.github/workflows/tag-on-merge.yml` — CalVer tag + `CHANGELOG/` on merge.
+- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
 
 ## Related
 
