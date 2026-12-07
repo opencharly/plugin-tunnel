@@ -45,7 +45,8 @@ func NewProvider() pb.ProviderServer { return &provider{} }
 // plugin_input (the `plan` dry-run step's {method,config,expect}), so it advertises the
 // #TunnelInput def.
 func NewMeta() pb.PluginMetaServer {
-	return sdk.NewMeta([]sdk.ProvidedCapability{{Class: "verb", Word: "tunnel", InputDef: "#TunnelInput"}},
+	return sdk.NewMeta(
+		[]sdk.ProvidedCapability{{Class: "verb", Word: "tunnel", InputDef: "#TunnelInput"}},
 		schemaFS)
 }
 
