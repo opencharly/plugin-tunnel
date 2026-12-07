@@ -11,3 +11,49 @@
 discover:
     - path: candy
       recursive: true
+
+# ---------------------------------------------------------------------------
+# THE BED for this plugin.
+#
+# A `kind:local` TEMPLATE installs nothing (`candy: []` is required there) and
+# carries no plan — the checks live on the deploy that composes it. The deploy
+# is `disposable: true`, so `charly check run` may create and remove it.
+#
+# The steps are the plugin candy's own acceptance checks — its verb, dispatched
+# by the check engine of the binary under test — so the run measures that
+# binary, never a stale install from PATH.
+# ---------------------------------------------------------------------------
+plugin-tunnel-bed-base:
+  local:
+    description: 'Minimal kind:local template for the plugin-tunnel bed: installs nothing and carries
+      no plan; the checks live on the deploy that composes it.'
+    candy: []
+check-plugin-tunnel-verb:
+  local:
+    from: plugin-tunnel-bed-base
+    host: local
+    disposable: true
+    lifecycle: test
+    plan:
+    - check: verb:tunnel plan builds the exact tailscale serve/funnel argv from a wire TunnelConfig (registry
+        dispatch + config round-trip + moved argv logic), creds-free
+      id: tunnel-plan-argv
+      context:
+      - runtime
+      tunnel:
+        method: plan
+        config:
+          provider: tailscale
+          box_name: plugin-tunnel
+          ports:
+          - port: 8888
+            backend_port: 8888
+            protocol: http
+            public: false
+          - port: 443
+            backend_port: 443
+            protocol: https+insecure
+            public: true
+        expect:
+        - tailscale serve --bg --https=8888 http://127.0.0.1:8888
+        - tailscale funnel --bg --https=443 https+insecure://127.0.0.1:443
