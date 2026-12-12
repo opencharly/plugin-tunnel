@@ -2,7 +2,7 @@
 
 Tunnel execution for OpenCharly — the `tunnel:` verb.
 
-`plugin-tunnel` is the externalized tailscale/cloudflare **execution leg**. It
+`plugin-tunnel` is the tailscale/cloudflare **execution leg**. It
 runs the actual `tailscale serve`/`funnel` and `cloudflared` lifecycle, stopping
 at the exec/auth boundary. The pod-lifecycle plugins that resolve a
 `TunnelConfig` (for pod start/stop/remove) drive this verb's
@@ -11,8 +11,8 @@ at the exec/auth boundary. The pod-lifecycle plugins that resolve a
 The provider is **dual-placement**: compiled into `charly` when listed in
 `charly.yml` `compiled_plugins:` (the default), or served out-of-process over
 go-plugin gRPC by the `cmd/serve` shim. Placement is invisible above the provider
-registry. The **resolution** half of the tunnel subsystem lives in the SDK
-(`sdk/deploykit/tunnel_resolve.go`); only the execution leg lives here.
+registry. **Resolution** is the contract module's (`TunnelConfigFromMetadata` in `spec`,
+forwarded by `sdk/deploykit`); only execution lives here.
 
 `verb:tunnel` also carries a benign `plan` (dry-run) method: given a
 `TunnelConfig` it returns the exact `tailscale`/`cloudflared` argv it **would**

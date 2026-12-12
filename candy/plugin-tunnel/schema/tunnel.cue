@@ -1,6 +1,5 @@
-// The OUT-OF-TREE plugin-tunnel's OWN CUE schema — the typed params for the
-// `tunnel` VERB (verb:tunnel), the externalized tailscale/cloudflare TUNNEL
-// EXECUTION LEG. It is the SINGLE SOURCE for this plugin's params, used two ways
+// plugin-tunnel's own CUE schema — the typed params for the `tunnel` verb
+// (verb:tunnel), which executes tailscale and cloudflare tunnels. It is the SINGLE SOURCE for this plugin's params, used two ways
 // (the same contract the core `spec` module + the reference examplerunverb use):
 //
 //  1. GENERATE the Go param struct — the schema→Go pipeline (`spec/schemaparams.Generate`,
@@ -19,17 +18,17 @@
 // (`github.com/opencharly/spec/schema`): the resolved WIRE carrier spec.TunnelConfig /
 // spec.TunnelPort that the pod-lifecycle plugins (candy/plugin-deploy-pod for start/stop,
 // candy/plugin-pod for remove) marshal over this verb's {method,config} Invoke envelope, and
-// that sdk/deploykit's quadlet emitter consumes. This schema IMPORTS them; the structurally
-// identical local twins it used to carry are DELETED (R2 — one name, one home). #TunnelInput
+// that sdk/deploykit's quadlet emitter consumes. This schema IMPORTS them, so each has one
+// definition. #TunnelInput
 // is this plugin's OWN authoring shape and stays here: it is the def the plugin advertises as
 // its InputDef, and the only def the host's input validator is keyed on.
 //
-// verb:tunnel is NOT a check verb in the usual sense — it is the externalized TUNNEL
-// EXECUTION backend. The pod-lifecycle plugins drive its start/stop/setup methods directly
+// verb:tunnel is NOT a check verb in the usual sense — it is the tunnel execution
+// backend. The pod-lifecycle plugins drive its start/stop/setup methods directly
 // over this verb's Invoke envelope ({method,config}) via InvokeProvider. It ALSO carries a
 // benign `plan` (dry-run) method — a `plugin: tunnel` check step returns the EXACT
 // tailscale/cloudflared argv it WOULD run WITHOUT exec, so a disposable bed proves the
-// registry dispatch + the TunnelConfig wire round-trip + the moved command-building logic with
+// registry dispatch + the TunnelConfig wire round-trip + the command building with
 // ZERO tailscale/cloudflare credentials.
 //
 // THE IMPORT RESOLVES OFFLINE. It is the shape spec/schemacompose exists for: the contract
