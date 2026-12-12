@@ -1,37 +1,25 @@
 plugin-tunnel:
     candy:
         description: |-
-            OUT-OF-TREE charly plugin serving the `tunnel` VERB (verb:tunnel) — the
-            externalized tailscale/cloudflare TUNNEL EXECUTION LEG (core-externalization
-            cutover C16b). It is DUAL-PLACEMENT: its importable provider package
-            (NewProvider/NewMeta, serving verb:tunnel + its CUE schema — which imports the
-            contract module's tunnel wire definitions — over the SDK Describe channel) is COMPILED INTO charly when listed in charly.yml
-            `compiled_plugins:` (the default — registered in-process via
-            registerCompiledPlugin), and the SAME provider is served OUT-OF-PROCESS over
-            go-plugin gRPC by the cmd/serve shim (host-built + connected via LocalTransport)
-            when it is not. Placement is invisible above the provider registry.
+            The `tunnel` verb (verb:tunnel): it starts and stops the tailscale serve/funnel and
+            cloudflared tunnels of a deployment. Its provider package (NewProvider/NewMeta,
+            serving verb:tunnel and its CUE schema, which imports the contract module's tunnel
+            wire definitions, over the SDK Describe channel) is compiled into charly through
+            `compiled_plugins:`; the cmd/serve shim serves the same provider out of process
+            over go-plugin gRPC where it is not compiled in. Placement is invisible above the
+            provider registry.
 
-            The RESOLUTION half of the tunnel subsystem lives in sdk/deploykit/tunnel_resolve.go
-            (TunnelConfigFromMetadata + the
-            tunnelConfigPath the systemd unit references; the pure schemeTarget/
-            tailscaleFlag/isTCPFamily helpers the quadlet emitter shares, FLOOR-SLIM
-            mechanical batch — charly/tunnel.go, the former core home, carried nothing
-            but dead aliases and was deleted). Only the EXECUTION leg lives
-            HERE: the pod-lifecycle plugins that resolve a TunnelConfig via the
-            pod-config-container-tunnel / pod-config-tunnel-resolve host-build seams
-            (candy/plugin-deploy-pod for start/stop, candy/plugin-pod for remove — Cutover B
-            unit 2) drive this verb's start/stop/setup methods directly over InvokeProvider,
-            wrapped in the {method, config} Invoke envelope; the plugin runs the actual
-            tailscale serve/funnel and cloudflared lifecycle, stopping at the exec/auth
-            boundary. There is no remaining core-side tunnel EXECUTION dispatch — every
-            caller reaches this verb directly.
+            The verb executes and does not resolve. The contract module's
+            TunnelConfigFromMetadata resolves a TunnelConfig from a box's endpoints and its
+            deployment's publications, and the pod-lifecycle plugins (candy/plugin-deploy-pod for
+            start and stop, candy/plugin-pod for remove) call this verb's methods over
+            InvokeProvider with a {method, config} envelope. The plugin runs the tailscale or
+            cloudflared lifecycle and stops at the exec and auth boundary.
 
-            verb:tunnel ALSO carries a benign `plan` (dry-run) method: given a TunnelConfig
-            it returns the EXACT tailscale/cloudflared argv it WOULD run WITHOUT exec, so a
-            disposable bed proves the registry dispatch + the TunnelConfig wire round-trip +
-            the moved command-building logic with ZERO tailscale/cloudflare credentials. The
-            R10 consumer is box/fedora's check-tunnel-pod bed (a `plugin: tunnel`
-            method:plan step asserting the built argv).
+            The `plan` method is a dry run: given a TunnelConfig it returns the exact
+            tailscale or cloudflared argv without running it, so a disposable bed proves the
+            registry dispatch, the TunnelConfig wire round-trip and the command building with no
+            tailscale or cloudflare credentials.
         plugin:
             source: github.com/opencharly/plugin-tunnel/candy/plugin-tunnel
             providers:
@@ -42,17 +30,17 @@ plugin-tunnel:
               # ships a buildable Go module (go.mod + the provider main) the host can build and serve
               # verb:tunnel; the full dispatch + argv round-trip is exercised by tunnel-plan-argv (and
               # by check-tunnel-pod). Deterministic, keyring/creds-free.
-              check: the out-of-tree plugin ships a buildable Go module providing verb:tunnel (the externalized tailscale/cloudflare execution leg) the host can build, compile in, and serve over gRPC; the full dispatch + argv round-trip is exercised by tunnel-plan-argv + the check-tunnel-pod bed
+              check: the out-of-tree plugin ships a buildable Go module providing verb:tunnel (tailscale and cloudflare tunnel execution) the host can build, compile in, and serve over gRPC; the full dispatch + argv round-trip is exercised by tunnel-plan-argv + the check-tunnel-pod bed
               id: tunnel-plugin-builds
               context:
                 - build
               command: "true"
             - # ADE plan-dispatch check — the creds-free dry-run. Dispatches verb:tunnel with
               # method:plan and asserts the built tailscale argv, proving the registry dispatch + the
-              # TunnelConfig wire round-trip + the moved command-building logic without any tailscale
+              # TunnelConfig wire round-trip + the command building without any tailscale
               # daemon or credentials. context: runtime (the plugin-verb ADE pattern, mirror
               # plugin-example-external's externalprobe-dispatches).
-              check: verb:tunnel plan builds the exact tailscale serve/funnel argv from a wire TunnelConfig (registry dispatch + config round-trip + moved argv logic), creds-free
+              check: verb:tunnel plan builds the exact tailscale serve/funnel argv from a wire TunnelConfig (registry dispatch + config round-trip + argv building), creds-free
               id: tunnel-plan-argv
               context:
                 - runtime

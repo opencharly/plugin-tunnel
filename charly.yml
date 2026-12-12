@@ -1,13 +1,6 @@
-# Makes this plugin repo a PROJECT so its own candy is actually gated.
-#
-# Without a root charly.yml the repo is "project-less": charly scans NO candies at all,
-# so `charly box validate` at the repo root exits 0 on ANY manifest, including one with
-# a malformed `plugin.providers` entry. The stock candy CI step asserted nothing.
-# See opencharly/charly#459.
-#
-# Declaring discover: is the whole fix: the candy is scanned, the CUE schema gate
-# applies, and the STOCK `charly box validate` step starts working with no workflow
-# change. This file declares no entities of its own - it only tells charly where to look.
+# Makes this plugin repo a PROJECT, so its own candy is gated: charly scans no candies in a repo
+# without a root charly.yml, and `charly box validate` then exits 0 on any manifest. `discover:`
+# brings the candy under the CUE schema gate. This file declares no entities of its own.
 discover:
     - path: candy
       recursive: true
@@ -36,7 +29,7 @@ check-plugin-tunnel-verb:
     lifecycle: test
     plan:
     - check: verb:tunnel plan builds the exact tailscale serve/funnel argv from a wire TunnelConfig (registry
-        dispatch + config round-trip + moved argv logic), creds-free
+        dispatch + config round-trip + argv building), creds-free
       id: tunnel-plan-argv
       context:
       - runtime
